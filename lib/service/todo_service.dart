@@ -1,19 +1,14 @@
-
 import 'package:dio/dio.dart';
 import 'package:intro_to_restapi/model/todo_model.dart';
-import 'package:material_ui/material_ui.dart';
 
-Future<TodoModel> getTodo()async{
-Dio dio = Dio();
-final response  =await dio.get("https://jsonplaceholder.typicode.com/posts/1");
-print(response.runtimeType);
-print(response.data.runtimeType);
-TodoModel todo = TodoModel.fromMap(response.data);
-return todo;
+Future<TodoModel> getTodo(int id) async {
+  Dio dio = Dio();
+
+  final response = await dio.get(
+    "https://jsonplaceholder.typicode.com/todos/$id",
+  );
+
+  TodoModel todo = TodoModel.fromMap(response.data);
+
+  return todo;
 }
-
-// TODO : get user and get Todos from these url 
-
-// TODO: https://jsonplaceholder.typicode.com/todos/1
-// TODO: https://jsonplaceholder.typicode.com/users/1
-// TODO: https://jsonplaceholder.typicode.com/users/

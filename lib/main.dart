@@ -1,35 +1,65 @@
-import 'package:intro_to_restapi/service/todo_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'todo_screen.dart';
+import 'user_screen.dart';
+import 'users_screen.dart';
 
-void main(List<String> args)async {
-await  getTodo();
-  runApp(HomePage());
+void main() {
+  runApp(const MyApp());
 }
 
-
-class HomePage extends StatelessWidget {
-  const new({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: FutureBuilder(future: getTodo(), builder: 
-          (context, snapshot) {
-            if (snapshot.hasError) {
-              return Container(
-                width: 200,
-                height: 200,
-                color: Colors.red,);
-            } else if(snapshot.connectionState == ConnectionState.waiting) {
-              return CircularProgressIndicator();
-            } else {
-          return Text(snapshot.data!.title);
-            }
-          },
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: MainScreen(),
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int selectedIndex = 0;
+
+  final screens = const [
+    TodoScreen(),
+    UserScreen(),
+    UsersScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: screens[selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedIndex,
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.task),
+            label: 'Todo',
           ),
-        ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'User',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people),
+            label: 'Users',
+          ),
+        ],
       ),
     );
   }

@@ -1,38 +1,40 @@
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:auth_flow/service/token_storage.dart';
 
-String token = "";
+class AuthService {
+  final Dio dio;
+  final TokenStorage tokenStorage;
 
-Future<bool> login(String username, String password) async {
-  Dio dio = Dio();
+  AuthService({
+    required this.dio,
+    required this.tokenStorage,
+  });
 
-  try {
-    Response response = await dio.post(
-      "https://dummyjson.com/auth/login",
-      data: {
-        "username": username,
-        "password": password,
-      },
-    );
+  Future<bool> login(String username, String password) async {
+    try {
+      Response response = await dio.post(
+        "https://dummyjson.com/auth/login",
+        data: {
+          "username": username,
+          "password": password,
+        },
+      );
 
-    token = response.data['accessToken'];
+      String token = response.data['accessToken'];
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('token', token);
+      await tokenStorage.saveToken(token);
 
-    // ignore: avoid_print
-    print(response.data);
-    return true;
-  } catch (e) {
-    // ignore: avoid_print
-    print(e);
-    return false;
+      // ignore: avoid_print
+      print(response.data);
+      return true;
+    } catch (e) {
+      // ignore: avoid_print
+      print(e);
+      return false;
+    }
   }
-}
-Future<void> logout() async {
-  final prefs = await SharedPreferences.getInstance();
 
-  await prefs.remove('token');
-
-  token = '';
+  Future<void> logout() async {
+    await tokenStorage.deleteToken();
+  }
 }

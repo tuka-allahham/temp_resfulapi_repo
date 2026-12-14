@@ -1,23 +1,32 @@
+import 'package:auth_flow/locator.dart';
 import 'package:auth_flow/service/login_service.dart';
+import 'package:auth_flow/service/token_storage.dart';
 import 'package:auth_flow/service/user_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final prefs = await SharedPreferences.getInstance();
-  token = prefs.getString('token') ?? '';
+  setupLocator();
 
-  runApp(MyApp());
+  final token = await
+  getIt<TokenStorage>().getToken() ?? '';
+
+  runApp(MyApp(isLoggedIn: token.isEmpty));
 }
 
 class MyApp extends StatelessWidget {
-  const new({super.key});
+  final bool isLoggedIn;
+
+  const new({super.key, required this.isLoggedIn});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: token.isEmpty ? LogInPage() : UserInfoPage());
+    return MaterialApp(
+      home: isLoggedIn ?
+      UserInfoPage() :LogInPage()
+      );
   }
 }
 
@@ -74,12 +83,11 @@ TextField(
 ),
               ElevatedButton(
                 onPressed: () async {
-                  if (await login(username.text, password.text)) {
-                    Navigator.push(
+                  if (await getIt<AuthService>().login(username.text, password.text)) {
+                    Navigator.pushReplacement(
                       // ignore: use_build_context_synchronously
                       context,
-                      MaterialPageRoute(builder: (context) => UserInfoPage()),
-                    );
+                       MaterialPageRoute(builder: (context) => UserInfoPage()),);
                   } else {
                     // ignore: use_build_context_synchronously
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -108,7 +116,8 @@ class UserInfoPage extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       FutureBuilder(
-        future: getUser(),
+        future: getIt<TokenStorage>().getToken().then(
+          (token) => getIt<UserService>().getUser(token ?? ''),),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             return Text(snapshot.data!.email);
@@ -119,7 +128,7 @@ class UserInfoPage extends StatelessWidget {
       ),
       ElevatedButton(
         onPressed: () async {
-          await logout();
+          await getIt<AuthService>().logout();
 
           Navigator.pushReplacement(
             // ignore: use_build_context_synchronously
